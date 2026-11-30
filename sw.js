@@ -1,5 +1,5 @@
 // Service Worker: App offline verfügbar, Kacheln zwischenspeichern (begrenzt), API-Antworten als Rückfall.
-const VERSION = "v23";
+const VERSION = "v24";
 const SHELL = `shell-${VERSION}`;
 const TILES = "tiles";
 const API = "api";
@@ -100,7 +100,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (TILE_HOSTS.some((h) => url.hostname.endsWith(h))) return e.respondWith(tileFirst(req));
   if (API_HOSTS.includes(url.hostname)) return e.respondWith(networkFirst(req));
-  if (url.origin === self.location.origin && url.pathname.includes("/data/poi/")) return e.respondWith(networkFirst(req, POI, MAX_POI));
+  if (url.origin === self.location.origin && (url.pathname.includes("/data/poi/") || url.pathname.includes("/data/lines/"))) return e.respondWith(networkFirst(req, POI, MAX_POI));
   if (url.origin === self.location.origin && url.pathname.includes("/vendor/fonts/")) return e.respondWith(cacheFirst(req));
   if (url.origin === self.location.origin) return e.respondWith(appNetworkFirst(req));
 });

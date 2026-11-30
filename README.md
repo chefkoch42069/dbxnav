@@ -242,3 +242,11 @@ Kartenebene „🌿 Bubatzkarte (Konsumverbot)“ im Ebenen-Menü, standardmäß
 - Leeres Ortsfeld antippen: sofort Zuhause, gemerkte Bahnhöfe und zuletzt benutzte Orte.
 - „Heute · Morgen · Sa · So“ neben Datumsfeldern (Verbindung, Tagestrip).
 - Verbindung: Optionen werden gemerkt; sind Start und Ziel gewählt, startet die Suche automatisch.
+
+### Schnelle Abfragen im Homeless- und YouTuber-Modus
+Beide Modi lesen ihre Daten aus den wöchentlich gebauten eigenen Kacheln – Ergebnisse erscheinen nach Millisekunden statt nach bis zu einer Minute:
+- `data/poi/`: zusätzlich große Parks als Multipolygon (mit Flächengröße) und alle YouTuber-Bauwerke; „Brücke über Autobahn“ wird in der Pipeline vorab berechnet (Schnitt mit Autobahn-Abschnitten, Rasterindex).
+- `data/lines/` (Zoom 10): Autobahnen, Bahnstrecken mit Tempo, Stromleitungen, stillgelegte Strecken – vereinfacht auf ca. 4 m.
+- Overpass wird nur noch gefragt, wenn eigene Daten fehlen (Ausland, lokaler Start, älterer Datenstand – erkennbar an `layers` in `index.json`).
+- Stadtgrenzen (Nominatim) werden 30 Tage im Browser gemerkt.
+- `tests/build_poi_test.py` prüft die Pipeline mit `tests/fixtures/mini.osm` (läuft auch im Workflow vor dem großen Datenlauf).
