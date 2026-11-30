@@ -495,19 +495,46 @@ test("Merkliste: Reise speichern, Standardstrecke umschalten", async () => {
   assert.ok(JSON.parse(exportAll()).trips.length === 1);
 });
 
-test("Bubatzkarte: Einrichtungen erkennen, Zonenradius, Fußgängerzone 7–20 Uhr", async () => {
-  const { classifyBubatz, zoneRadius, pedestrianBanActive, bubatzQuery } = await import("../js/planner/bubatz.js");
+test("Bubatzkarte: Einrichtungen erkennen, Puffer-Breite, Fußgängerzone 7–20 Uhr", async () => {
+  const { classifyBubatz, metersPerPixel, bufferWeightPx, pedestrianBanActive, bubatzQuery } = await import("../js/planner/bubatz.js");
   assert.equal(classifyBubatz({ amenity: "school" }), "school");
   assert.equal(classifyBubatz({ amenity: "kindergarten" }), "kids");
   assert.equal(classifyBubatz({ amenity: "community_centre", community_centre: "youth_centre" }), "kids");
+  assert.equal(classifyBubatz({ amenity: "social_facility", "social_facility:for": "juvenile" }), "kids");
+  assert.equal(classifyBubatz({ amenity: "social_facility", "social_facility:for": "senior" }), null);
   assert.equal(classifyBubatz({ leisure: "playground" }), "playground");
   assert.equal(classifyBubatz({ leisure: "pitch", access: "private" }), null);
+  assert.equal(classifyBubatz({ leisure: "pitch", access: "members" }), null);
   assert.equal(classifyBubatz({ highway: "pedestrian" }), "pedestrian");
   assert.equal(classifyBubatz({ amenity: "bench" }), null);
-  assert.equal(zoneRadius(null), 100);
-  const r = zoneRadius({ minlat: 50, maxlat: 50.001, minlon: 10, maxlon: 10.001 }); // ca. 111 × 71 m
-  assert.ok(r > 160 && r < 170);
+  // Äquator, Zoom 0: ein 256-px-Kachelbild = Erdumfang
+  assert.ok(Math.abs(metersPerPixel(0, 0) - 156543.03) < 0.1);
+  // Breite 50°, Zoom 16: ca. 1,5 m/px → 100 m nach außen = 200 m Strich ≈ 130 px
+  assert.ok(Math.abs(bufferWeightPx(50, 16) - 130.3) < 0.5);
   assert.equal(pedestrianBanActive(new Date("2026-11-26T12:00:00Z")), true); // 13 Uhr
   assert.equal(pedestrianBanActive(new Date("2026-11-26T20:30:00Z")), false); // 21:30 Uhr
   assert.match(bubatzQuery("1,2,3,4"), /\[bbox:1,2,3,4\]/);
+  assert.match(bubatzQuery("1,2,3,4"), /out tags geom/);
+});
+
+test("Bubatzkarte: Geländeformen aus Overpass, Multipolygon-Ringe zusammensetzen", async () => {
+  const { stitchRings, elementShape } = await import("../js/planner/bubatz.js");
+  // Ring aus drei Teilstücken, eins davon falsch herum
+  const a = [[0, 0], [0, 1]], b = [[1, 1], [0, 1]], c = [[1, 1], [1, 0], [0, 0]];
+  const { rings, open } = stitchRings([a, b, c]);
+  assert.equal(rings.length, 1);
+  assert.equal(open.length, 0);
+  assert.equal(rings[0].length, 5);
+  assert.deepEqual(rings[0][0], rings[0][4]);
+  assert.equal(stitchRings([[[0, 0], [0, 1]]]).open.length, 1); // bleibt offen
+  assert.deepEqual(elementShape({ type: "node", lat: 50, lon: 10 }), { shape: "point", center: [50, 10] });
+  const sq = [{ lat: 0, lon: 0 }, { lat: 0, lon: 1 }, { lat: 1, lon: 1 }, { lat: 0, lon: 0 }];
+  assert.equal(elementShape({ type: "way", geometry: sq }).shape, "area");
+  assert.equal(elementShape({ type: "way", geometry: sq.slice(0, 3) }).shape, "line");
+  const rel = { type: "relation", members: [
+    { type: "way", role: "outer", geometry: [{ lat: 0, lon: 0 }, { lat: 0, lon: 1 }, { lat: 1, lon: 1 }] },
+    { type: "way", role: "outer", geometry: [{ lat: 1, lon: 1 }, { lat: 0, lon: 0 }] },
+  ] };
+  assert.equal(elementShape(rel).shape, "area");
+  assert.equal(elementShape(rel).rings[0].length, 4);
 });

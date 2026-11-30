@@ -236,7 +236,7 @@ Dritte Grundkarte „Satellit“ (Esri World Imagery, mit Quellenhinweis).
 - Merkliste hat Unter-Reiter: Reisen, Strecken, Orte, Touren, Tagebuch, Sicherung. Reisen und Strecken sind in Export/Import enthalten.
 
 ### Bubatzkarte (abschaltbar)
-Kartenebene „🌿 Bubatzkarte (Konsumverbot)“ im Ebenen-Menü, standardmäßig aus. Zeigt ab Zoom 14 die Zonen nach Konsumcannabisgesetz § 5, berechnet aus OpenStreetMap: 100 m um Schulen, Kitas/Kinder- und Jugendeinrichtungen, Spielplätze und öffentliche Sportstätten (Näherung um das Gelände), dazu Fußgängerzonen (Verbot 7–20 Uhr, Anzeige je nach Uhrzeit). Ohne Gewähr – Kommunen können strengere Regeln haben.
+Kartenebene „🌿 Bubatzkarte (Konsumverbot)“ im Ebenen-Menü, standardmäßig aus. Zeigt ab Zoom 14 die Zonen nach Konsumcannabisgesetz § 5, berechnet aus OpenStreetMap: ein exakter 100-m-Puffer um die Grundstücksgrenze von Schulen, Kitas/Kinder- und Jugendeinrichtungen, Spielplätzen und öffentlichen Sportstätten (auch Gelände aus mehreren Teilen; das Gelände selbst als gestrichelte Linie), Einzelpunkte als 100-m-Kreis, dazu Fußgängerzonen (Verbot 7–20 Uhr, Anzeige je nach Uhrzeit). Eingänge sind in OSM selten eingetragen, deshalb wird ab der Grenze gemessen – eher großzügig. Ohne Gewähr – Kommunen können strengere Regeln haben.
 
 ### Eingaben
 - Leeres Ortsfeld antippen: sofort Zuhause, gemerkte Bahnhöfe und zuletzt benutzte Orte.
