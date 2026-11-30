@@ -331,12 +331,7 @@ out center tags;`;
 // ---- Bubatzkarte: Konsumverbotszonen im Rechteck ----
 export async function bubatzPlaces(bbox, buildQuery) {
   const res = await query(buildQuery(bbox));
-  const zones = [], streets = [];
-  for (const e of res?.elements || []) {
-    if (e.geometry) streets.push({ tags: e.tags || {}, coords: e.geometry.map((p) => [p.lat, p.lon]) });
-    else zones.push({ lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, tags: e.tags || {}, bounds: e.bounds });
-  }
-  return { zones: zones.filter((z) => z.lat != null), streets };
+  return res?.elements || []; // Rohdaten mit Geometrie; Form und Kategorie bestimmt planner/bubatz.js
 }
 
 // ---- YouTuber-Modus: Infrastruktur im Kartenausschnitt ----

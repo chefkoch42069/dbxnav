@@ -292,3 +292,6 @@ details.branch > .list { margin: 0 0 8px 18px; }
 
 .date-quick { display: flex; gap: 4px; flex-wrap: wrap; margin: -4px 0 8px; }
 .date-quick .chip { padding: 2px 8px; font-size: 12px; }
+/* Legende als Liste untereinander (Bubatzkarte) */
+.legend.legend-stack { display: block; }
+.legend.legend-stack > div { display: block; margin: 1px 0; }
