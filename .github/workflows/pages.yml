@@ -44,8 +44,15 @@ jobs:
       - name: Pipeline-Test (kleine Beispieldatei)
         run: python3 tests/build_poi_test.py
 
-      - name: Deutschland-Auszug laden (Geofabrik)
-        run: curl -fsSL --retry 3 -o germany.osm.pbf https://download.geofabrik.de/europe/germany-latest.osm.pbf
+      - name: Deutschland-Auszug laden (Geofabrik, sonst Spiegel)
+        run: |
+          # Geofabrik ist ab und zu kurz nicht erreichbar: mehrere Versuche mit Pause, dann Spiegelserver
+          get() { curl -fsSL --retry 4 --retry-delay 20 --retry-all-errors --connect-timeout 30 -o germany.osm.pbf "$1"; }
+          get https://download.geofabrik.de/europe/germany-latest.osm.pbf \
+            || { echo "::warning::Geofabrik nicht erreichbar – nehme Spiegel von openstreetmap.fr"; get https://download.openstreetmap.fr/extracts/europe/germany-latest.osm.pbf; }
+          # Plausibel? Der Deutschland-Auszug hat mehrere GB – ein abgebrochener Download ist viel kleiner
+          size=$(stat -c %s germany.osm.pbf); echo "Größe: $((size / 1024 / 1024)) MB"
+          [ "$size" -gt 2000000000 ] || { echo "::error::Download zu klein ($size Bytes)"; exit 1; }
 
       - name: Orte filtern
         run: |
