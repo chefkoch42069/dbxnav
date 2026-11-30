@@ -3,7 +3,7 @@
 import { OVERPASS_ENDPOINTS, OVERPASS_TIMEOUT_S } from "../config.js";
 import { getJSON } from "./http.js";
 import { distanceKm, boundsAround } from "../lib/geo.js";
-import { localElements } from "./localPoi.js";
+import { localElements, localLines, hasLayer } from "./localPoi.js";
 import { parseMeters, walkHours, symbolText, linesKm } from "../planner/hiking.js";
 import { wayToPolygon } from "../planner/city.js";
 
@@ -251,6 +251,8 @@ export async function freePlaces(center, bbox, { onLocal } = {}) {
   const box = bbox.split(",").map(Number);
   const local = await localElements(center, { bounds: box }).catch(() => null);
   if (local?.length) onLocal?.(local);
+  // Neue Datenstände enthalten auch große Parks (Multipolygone) – dann ist Overpass überflüssig
+  if (local && (await hasLayer("areas"))) return local;
   try {
     const live = await freePlacesLive(center, bbox);
     const seen = new Set(live.map((e) => e.id));
@@ -382,8 +384,26 @@ out tags geom;` : ""}`;
 
 /** Infrastruktur im Rechteck „süd,west,nord,ost“: Punkte (mit Mittelpunkt) und Linien (mit Verlauf). */
 export async function infraPlaces(center, bbox, { withLines = false } = {}) {
+  // Eigene Daten (wöchentlich gebaut) sind sofort da; Overpass nur, wenn sie fehlen (Ausland, lokaler Start)
+  const local = await localInfra(center, bbox, withLines).catch(() => null);
+  if (local) return local;
   const res = await query(infraQuery(bbox, withLines));
   return splitInfra(res, center);
+}
+
+const SPEED_LINE = (t) => t.highway === "motorway" || /^(rail|light_rail)$/.test(t.railway || "");
+
+async function localInfra(center, bbox, withLines) {
+  if (!(await hasLayer("infra"))) return null;
+  const bounds = bbox.split(",").map(Number);
+  const [points, lines] = await Promise.all([localElements(center, { bounds }), localLines(bounds)]);
+  if (!points || !lines) return null;
+  const pts = points.map((e) => ({ ...e, tags: { ...e.tags, _overMotorway: e.tags._overMotorway ? true : undefined } }));
+  return {
+    points: pts,
+    speed: lines.filter((l) => SPEED_LINE(l.tags)),
+    lines: withLines ? lines.filter((l) => !SPEED_LINE(l.tags)) : [],
+  };
 }
 
 /** Antwort nach den Markern aufteilen (siehe infraQuery). Exportiert für Tests. */

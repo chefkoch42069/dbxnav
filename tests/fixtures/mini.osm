@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="handgemacht für tests/build_poi_test.py">
+  <!-- Autobahn A 9 von Süd nach Nord bei lon 11.000 -->
+  <node id="1" lat="50.000" lon="11.000" version="1"/>
+  <node id="2" lat="50.020" lon="11.000" version="1"/>
+  <way id="100" version="1"><nd ref="1"/><nd ref="2"/><tag k="highway" v="motorway"/><tag k="ref" v="A 9"/><tag k="maxspeed" v="none"/></way>
+  <!-- Brücke über die Autobahn (kreuzt, ohne gemeinsamen Knoten) -->
+  <node id="3" lat="50.010" lon="10.999" version="1"/>
+  <node id="4" lat="50.010" lon="11.001" version="1"/>
+  <way id="101" version="1"><nd ref="3"/><nd ref="4"/><tag k="highway" v="tertiary"/><tag k="bridge" v="yes"/><tag k="name" v="Überführung K1"/></way>
+  <!-- Brücke daneben (kreuzt nicht) → fällt weg -->
+  <node id="5" lat="50.010" lon="11.010" version="1"/>
+  <node id="6" lat="50.010" lon="11.012" version="1"/>
+  <way id="102" version="1"><nd ref="5"/><nd ref="6"/><tag k="highway" v="residential"/><tag k="bridge" v="yes"/></way>
+  <!-- Hohe Brücke (Höhe angegeben) bleibt -->
+  <node id="7" lat="50.030" lon="11.020" version="1"/>
+  <node id="8" lat="50.030" lon="11.025" version="1"/>
+  <way id="103" version="1"><nd ref="7"/><nd ref="8"/><tag k="highway" v="secondary"/><tag k="bridge" v="yes"/><tag k="height" v="95"/></way>
+  <!-- Bahn mit Tempo, Nebengleis (service) ohne, Stromleitung, stillgelegte Strecke -->
+  <node id="10" lat="50.000" lon="11.100" version="1"/>
+  <node id="11" lat="50.300" lon="11.100" version="1"/>
+  <way id="110" version="1"><nd ref="10"/><nd ref="11"/><tag k="railway" v="rail"/><tag k="maxspeed" v="300"/></way>
+  <way id="111" version="1"><nd ref="10"/><nd ref="11"/><tag k="railway" v="rail"/><tag k="maxspeed" v="40"/><tag k="service" v="siding"/></way>
+  <way id="112" version="1"><nd ref="10"/><nd ref="11"/><tag k="power" v="line"/><tag k="voltage" v="380000"/></way>
+  <way id="113" version="1"><nd ref="10"/><nd ref="11"/><tag k="railway" v="abandoned"/><tag k="name" v="Alte Bahn"/></way>
+  <!-- Park als Multipolygon aus zwei Teilwegen -->
+  <node id="20" lat="50.050" lon="11.050" version="1"/>
+  <node id="21" lat="50.050" lon="11.060" version="1"/>
+  <node id="22" lat="50.060" lon="11.060" version="1"/>
+  <node id="23" lat="50.060" lon="11.050" version="1"/>
+  <way id="120" version="1"><nd ref="20"/><nd ref="21"/><nd ref="22"/></way>
+  <way id="121" version="1"><nd ref="22"/><nd ref="23"/><nd ref="20"/></way>
+  <relation id="900" version="1"><member type="way" ref="120" role="outer"/><member type="way" ref="121" role="outer"/><tag k="type" v="multipolygon"/><tag k="leisure" v="park"/><tag k="name" v="Großer Park"/></relation>
+  <!-- Windrad ja, Solaranlage nein, Bank nein -->
+  <node id="30" lat="50.040" lon="11.030" version="1"><tag k="power" v="generator"/><tag k="generator:source" v="wind"/></node>
+  <node id="31" lat="50.040" lon="11.031" version="1"><tag k="power" v="generator"/><tag k="generator:source" v="solar"/></node>
+  <node id="32" lat="50.040" lon="11.032" version="1"><tag k="amenity" v="bench"/></node>
+</osm>

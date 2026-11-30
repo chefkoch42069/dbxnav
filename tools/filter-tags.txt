@@ -1,13 +1,32 @@
 # Vorfilter für osmium tags-filter: nur Objekte, die die App braucht.
-# Eine Zeile = ein Ausdruck (siehe `man osmium-tags-filter`). n = Knoten, w = Wege.
+# Eine Zeile = ein Ausdruck (siehe `man osmium-tags-filter`). n = Knoten, w = Wege, r = Relationen.
 nw/amenity=drinking_water,water_point,toilets,shower,device_charging_station,food_sharing,give_box,shelter,social_facility,library,fast_food,canteen,locker,lockers,luggage_locker,pharmacy,atm,place_of_worship,public_bookcase
 nw/social_facility
 nw/shop=supermarket,bakery,convenience,kiosk,mall
 nw/tourism=hotel,hostel,guest_house,motel,apartment,camp_site,alpine_hut,chalet,wilderness_hut
 nw/internet_access:fee=no
 nw/power_supply=yes
-# Homeless-Modus: Parks & kostenlose Orte (genauer gefiltert in tools/build_poi.py)
-nw/leisure=park,garden,nature_reserve,fitness_station,swimming_area
-nw/tourism=viewpoint,attraction,museum
-nw/historic=castle,ruins,city_gate,monument,palace,fort
-nw/natural=beach
+# Homeless-Modus: Parks & kostenlose Orte (genauer gefiltert in tools/build_poi.py), auch als Multipolygon
+nwr/leisure=park,garden,nature_reserve,fitness_station,swimming_area
+nwr/tourism=viewpoint,attraction,museum
+nwr/historic=castle,ruins,city_gate,monument,palace,fort
+nwr/natural=beach
+# YouTuber-Modus: Bauwerke (Punkte)
+nwr/power=plant,substation
+n/generator:source=wind
+w/man_made=bridge
+w/bridge
+w/tunnel:name
+nwr/waterway=dam,weir,lock_gate
+nwr/lock=yes
+nwr/man_made=water_tower,water_works,wastewater_plant,tower
+nwr/railway=signal_box,turntable,traverser,roundhouse
+nwr/abandoned=yes
+nwr/building=ruins,bunker
+nwr/military=bunker
+nwr/abandoned:railway=station
+nwr/disused:railway=station
+# YouTuber-Modus: Linien (Tempo-Karte, Leitungen, stillgelegte Strecken) und Autobahnen für „Brücke über Autobahn“
+w/highway=motorway
+w/railway=rail,light_rail,abandoned,disused
+w/power=line
