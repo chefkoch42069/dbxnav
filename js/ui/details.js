@@ -2,6 +2,8 @@
 import { el, clear, badgeFor, spinnerLine, errorLine, extLink, osmLink, toast, plain } from "./dom.js";
 import { fmtTime, fmtDuration, diffSec, todayBerlin, addDays } from "../lib/time.js";
 import { lineName, DTICKET_RULES } from "../planner/dticket.js";
+import { transfers, delayMin, delayText } from "../planner/legInfo.js";
+import { makeLegExpandable } from "./legDetails.js";
 import { estimatePrice, ratingOrder, TYPE_LABEL } from "../planner/accommodation.js";
 import { accommodations, stationInfo, stationCategory, sights, sightCategory, hikingRoutes, hikingRouteGeometry, waymarkedLink, libraries, MAX_MAP_KM } from "../api/overpass.js";
 import { reverseStop } from "../api/transitous.js";
@@ -15,24 +17,43 @@ import { APP } from "../config.js";
 
 export function renderItinerary(it, rules = DTICKET_RULES) {
   const ul = el("ul", { class: "legs" });
-  for (const leg of it.legs) {
-    if (leg.mode === "WALK") {
-      if (leg.duration >= 120) ul.append(el("li", {}, el("span", { class: "t muted" }, fmtTime(leg.startTime)), el("span", { class: "muted" }, "🚶"), el("span", { class: "muted small" }, `${Math.round(leg.duration / 60)} min Fußweg`)));
-      continue;
-    }
-    const chk = rules.checkLeg(leg);
-    ul.append(
-      el("li", {},
-        el("span", { class: "t" }, fmtTime(leg.startTime)),
-        badgeFor(leg),
+  // Umstiege A, B, C … (gleiche Buchstaben wie auf der Karte)
+  const byLeg = new Map(transfers(it).map((t) => [t.legIndex, t]));
+  const rides = it.legs.filter((l) => l.mode !== "WALK").length;
+  let seenRide = false;
+  it.legs.forEach((leg, i) => {
+    const tr = byLeg.get(i);
+    if (tr) {
+      ul.append(el("li", { class: "transfer" },
+        el("span", { class: "t muted" }, fmtTime(tr.arr)),
+        el("span", { class: "transfer-letter", title: `Umstieg ${tr.letter}` }, tr.letter),
         el("div", {},
-          el("div", {}, leg.from.name, " → ", leg.to.name),
-          el("div", { class: "muted small" }, `an ${fmtTime(leg.endTime)}`, leg.headsign ? ` · Richtung ${leg.headsign}` : "", leg.from.track ? ` · ${trackLabel(leg.from.track)}` : ""),
-          chk.note ? el("div", { class: `note ${chk.level}` }, chk.note) : null
-        )
-      )
-    );
-  }
+          el("strong", {}, `Umstieg ${tr.letter} · ${tr.at.name}`),
+          el("div", { class: "muted small" }, `${tr.waitMin} min Zeit${tr.walkMin ? ` · davon ${tr.walkMin} min Fußweg` : ""}`,
+            tr.waitMin - tr.walkMin < 3 ? el("span", { class: "note warn" }, " · knapp!") : null))));
+    }
+    if (leg.mode === "WALK") {
+      // Fußwege zwischen zwei Zügen stecken im Umstieg; nur Anfang/Ende einzeln zeigen
+      const between = seenRide && it.legs.slice(i + 1).some((l) => l.mode !== "WALK");
+      if (!between && leg.duration >= 120) ul.append(el("li", {}, el("span", { class: "t muted" }, fmtTime(leg.startTime)), el("span", { class: "muted" }, "🚶"), el("span", { class: "muted small" }, `${Math.round(leg.duration / 60)} min Fußweg`)));
+      return;
+    }
+    seenRide = true;
+    const chk = rules.checkLeg(leg);
+    const dep = delayMin(leg.scheduledStartTime, leg.startTime);
+    const arr = delayMin(leg.scheduledEndTime, leg.endTime);
+    const li = el("li", {},
+      el("span", { class: "t" }, fmtTime(leg.startTime), leg.realTime && dep ? el("span", { class: `delay-mini ${dep > 0 ? "late" : ""}` }, delayText(dep)) : null),
+      badgeFor(leg),
+      el("div", {},
+        el("div", {}, leg.from.name, " → ", leg.to.name),
+        el("div", { class: "muted small" }, `an ${fmtTime(leg.endTime)}`, leg.realTime && arr ? ` (${delayText(arr)})` : "", leg.headsign ? ` · Richtung ${leg.headsign}` : "", leg.from.track ? ` · ${trackLabel(leg.from.track)}` : ""),
+        chk.note ? el("div", { class: `note ${chk.level}` }, chk.note) : null,
+        leg.tripId ? el("div", { class: "leg-hint small" }, leg.realTime ? "● Live – antippen für Halte & Position" : "Antippen für alle Halte") : null));
+    if (leg.tripId) makeLegExpandable(li, leg);
+    ul.append(li);
+  });
+  void rides;
   return el("div", {},
     el("div", { class: "chips" },
       el("span", { class: "chip static" }, `${fmtTime(it.startTime)} – ${fmtTime(it.endTime)}`),

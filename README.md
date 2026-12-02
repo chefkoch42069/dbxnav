@@ -73,6 +73,8 @@ Für alle Reisearten:
 **Verbindung**: Start und Ziel eingeben → Verbindungen nur mit Zügen, Bussen und Bahnen, die mit dem Deutschlandticket gehen.
 - Abfahrt oder Ankunft, „über“ einen Bahnhof, Umstiege begrenzen, nur Bahn, mehr Umstiegszeit, barrierefrei
 - Früher/später blättern, schnellste und umstiegsärmste Verbindung markiert, Details mit Karte
+- **Umstiege A, B, C …**: in den Details und auf der Karte (S = Start, Z = Ziel) mit Umstiegszeit, Fußweg und Hinweis „knapp!“
+- **Zug antippen → Live-Infos**: alle Halte mit Echtzeit (Verspätung je Halt, Gleis und Gleiswechsel, Ausfälle), Betreiber und Zugnummer, Störungsmeldungen, Fahrrad/Rollstuhl/Reservierung und die geschätzte Position des Zuges (🚆 auf der Karte). Aktualisiert sich alle 30 Sekunden, solange die Details offen sind.
 - Optional ICE/IC zum Vergleich (ausgegraut, z. B. „wärst ca. 1 h 13 min schneller“)
 - Rückfahrt mit einem Klick, letzte Verbindung des Tages, bei DB gegenprüfen, „Bin ich gefahren“ (Sammler + Tagebuch)
 - Letzte Suchen, Sprung aus Abfahrtstafel („Verbindung von hier“) und Merkliste („Hin“)

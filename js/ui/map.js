@@ -63,6 +63,17 @@ export function emojiIcon(emoji, size = 20) {
   return L.divIcon({ className: "", html: `<div style="font-size:${size}px;line-height:1;filter:drop-shadow(0 1px 1px #0008)">${emoji}</div>`, iconSize: [size + 2, size + 2] });
 }
 
+/** Start (S), Umstiege (A, B, C …) und Ziel (Z) einer Verbindung auf der Karte markieren. */
+export function markItinerary(it, layer, trList) {
+  const first = it.legs[0].from, last = it.legs[it.legs.length - 1].to;
+  L.marker([first.lat, first.lon], { icon: pinIcon("S"), title: `Start: ${first.name}` }).addTo(layer);
+  for (const t of trList) {
+    L.marker([t.at.lat, t.at.lon], { icon: L.divIcon({ className: "", html: `<div class="transfer-pin">${t.letter}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }), title: `Umstieg ${t.letter}: ${t.at.name}` })
+      .bindTooltip(`Umstieg ${t.letter}: ${String(t.at.name).replace(/[<>&"]/g, "")} · ${t.waitMin} min`).addTo(layer);
+  }
+  L.marker([last.lat, last.lon], { icon: pinIcon("Z", "#b3261e"), title: `Ziel: ${last.name}` }).addTo(layer);
+}
+
 export function pinIcon(label = "", color) {
   return L.divIcon({
     className: "",

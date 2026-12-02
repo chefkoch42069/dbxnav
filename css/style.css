@@ -295,3 +295,39 @@ details.branch > .list { margin: 0 0 8px 18px; }
 /* Legende als Liste untereinander (Bubatzkarte) */
 .legend.legend-stack { display: block; }
 .legend.legend-stack > div { display: block; margin: 1px 0; }
+
+/* Umstiege A, B, C */
+.legs li.transfer { background: color-mix(in srgb, var(--warn) 7%, transparent); border-radius: 6px; }
+.transfer-letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ef6c00; color: #fff; font-weight: 800; font-size: 13px; }
+.transfer-pin { width: 24px; height: 24px; border-radius: 50%; background: #ef6c00; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); display: grid; place-items: center; font: 800 12px/1 var(--font); }
+.delay-mini { display: block; font-size: 11px; font-weight: 700; color: var(--ok); }
+.delay-mini.late { color: var(--no); }
+/* Abschnitt antippen → Live-Details */
+.legs li.leg-click { cursor: pointer; border-radius: 6px; }
+.legs li.leg-click:hover, .legs li.leg-click:focus-visible { background: var(--soft); }
+.legs li.leg-click[aria-expanded="true"] { background: var(--soft); }
+.leg-hint { color: var(--info); margin-top: 2px; }
+.legs li.leg-detail-row { display: block; padding: 0 0 8px; border-top: 0; }
+.leg-details { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; background: var(--panel); }
+.leg-head { margin-bottom: 4px; }
+.live-line { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.live-line .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.live-line.on .dot { background: #2e7d32; box-shadow: 0 0 0 0 rgba(46,125,50,.6); animation: legpulse 2s infinite; }
+@keyframes legpulse { 0% { box-shadow: 0 0 0 0 rgba(46,125,50,.6); } 70% { box-shadow: 0 0 0 8px rgba(46,125,50,0); } 100% { box-shadow: 0 0 0 0 rgba(46,125,50,0); } }
+@media (prefers-reduced-motion: reduce) { .live-line.on .dot { animation: none; } }
+.delay-chip { font-size: 11px; font-weight: 700; padding: 0 5px; border-radius: 4px; }
+.delay-chip.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.delay-chip.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.delay-chip.no { color: var(--no); background: color-mix(in srgb, var(--no) 12%, transparent); }
+.track-changed { color: var(--no); font-weight: 700; }
+ol.trip-stops { list-style: none; padding: 0; margin: 8px 0; font-size: 13px; }
+ol.trip-stops li { display: grid; grid-template-columns: 84px 1fr auto; gap: 6px; padding: 3px 0 3px 8px; border-left: 3px solid var(--line); }
+ol.trip-stops li.stop-board, ol.trip-stops li.stop-ride, ol.trip-stops li.stop-alight { border-left-color: var(--brand); }
+ol.trip-stops li.stop-board, ol.trip-stops li.stop-alight { font-weight: 700; background: var(--soft); border-radius: 0 6px 6px 0; }
+ol.trip-stops li.past { opacity: .55; }
+ol.trip-stops li.cancelled .name { text-decoration: line-through; }
+ol.trip-stops .meta { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+ol.trip-stops .tag { margin-left: 6px; }
+.train-now { font-size: 22px; line-height: 30px; text-align: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #0f5132, 0 2px 6px rgba(0,0,0,.4); }
+.legs ol.trip-stops li { border-top: 0; font-size: 13px; }
+ol.trip-stops li .name { min-width: 0; overflow-wrap: anywhere; }
