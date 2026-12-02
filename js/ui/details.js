@@ -2,7 +2,7 @@
 import { el, clear, badgeFor, spinnerLine, errorLine, extLink, osmLink, toast, plain } from "./dom.js";
 import { fmtTime, fmtDuration, diffSec, todayBerlin, addDays } from "../lib/time.js";
 import { lineName, DTICKET_RULES } from "../planner/dticket.js";
-import { transfers, delayMin, delayText } from "../planner/legInfo.js";
+import { transfers, delayMin, delayText, trackInfo } from "../planner/legInfo.js";
 import { makeLegExpandable } from "./legDetails.js";
 import { estimatePrice, ratingOrder, TYPE_LABEL } from "../planner/accommodation.js";
 import { accommodations, stationInfo, stationCategory, sights, sightCategory, hikingRoutes, hikingRouteGeometry, waymarkedLink, libraries, MAX_MAP_KM } from "../api/overpass.js";
@@ -15,6 +15,20 @@ import { map, groups, popupContent, focusOn, fitPoints, pinIcon, trackLabel, sho
 import { addFavorite } from "../state.js";
 import { APP } from "../config.js";
 
+/** Gleis als gut sichtbares Schild („Gl. 7“); rot bei Gleiswechsel. arr = Ankunftsgleis (dezenter). */
+export function trackPill(info, { arr = false } = {}) {
+  if (!info) return null;
+  const what = arr ? "Ankunftsgleis" : "Abfahrtsgleis";
+  return el("span", {
+    class: ["track-pill", arr ? "arr" : null, info.changed ? "changed" : null].filter(Boolean).join(" "),
+    title: info.changed ? `${what} geändert: jetzt ${trackLabel(info.track)}, geplant ${trackLabel(info.planned)}` : what,
+  }, trackLabel(info.track));
+}
+
+const trackChangeNote = (info, what) => info?.changed
+  ? el("div", { class: "note no" }, `⚠ Gleiswechsel ${what}: ${trackLabel(info.track)} statt ${trackLabel(info.planned)}`)
+  : null;
+
 export function renderItinerary(it, rules = DTICKET_RULES) {
   const ul = el("ul", { class: "legs" });
   // Umstiege A, B, C … (gleiche Buchstaben wie auf der Karte)
@@ -25,7 +39,7 @@ export function renderItinerary(it, rules = DTICKET_RULES) {
     const tr = byLeg.get(i);
     if (tr) {
       ul.append(el("li", { class: "transfer" },
-        el("span", { class: "t muted" }, fmtTime(tr.arr)),
+        el("span", { class: "t muted" }, fmtTime(tr.arr), trackPill(trackInfo(tr.at), { arr: true })),
         el("span", { class: "transfer-letter", title: `Umstieg ${tr.letter}` }, tr.letter),
         el("div", {},
           el("strong", {}, `Umstieg ${tr.letter} · ${tr.at.name}`),
@@ -42,12 +56,18 @@ export function renderItinerary(it, rules = DTICKET_RULES) {
     const chk = rules.checkLeg(leg);
     const dep = delayMin(leg.scheduledStartTime, leg.startTime);
     const arr = delayMin(leg.scheduledEndTime, leg.endTime);
+    const depTrack = trackInfo(leg.from);
+    // Ankunftsgleis steht beim Umstieg; nur am Ziel (kein weiterer Zug) direkt an der Fahrt
+    const lastRide = !it.legs.slice(i + 1).some((l) => l.mode !== "WALK");
+    const arrTrack = lastRide ? trackInfo(leg.to) : null;
     const li = el("li", {},
-      el("span", { class: "t" }, fmtTime(leg.startTime), leg.realTime && dep ? el("span", { class: `delay-mini ${dep > 0 ? "late" : ""}` }, delayText(dep)) : null),
+      el("span", { class: "t" }, fmtTime(leg.startTime), leg.realTime && dep ? el("span", { class: `delay-mini ${dep > 0 ? "late" : ""}` }, delayText(dep)) : null, trackPill(depTrack)),
       badgeFor(leg),
       el("div", {},
         el("div", {}, leg.from.name, " → ", leg.to.name),
-        el("div", { class: "muted small" }, `an ${fmtTime(leg.endTime)}`, leg.realTime && arr ? ` (${delayText(arr)})` : "", leg.headsign ? ` · Richtung ${leg.headsign}` : "", leg.from.track ? ` · ${trackLabel(leg.from.track)}` : ""),
+        el("div", { class: "muted small" }, `an ${fmtTime(leg.endTime)}`, leg.realTime && arr ? ` (${delayText(arr)})` : "", arrTrack ? [" ", trackPill(arrTrack, { arr: true })] : null, leg.headsign ? ` · Richtung ${leg.headsign}` : ""),
+        trackChangeNote(depTrack, "bei der Abfahrt"),
+        trackChangeNote(arrTrack, "bei der Ankunft"),
         chk.note ? el("div", { class: `note ${chk.level}` }, chk.note) : null,
         leg.tripId ? el("div", { class: "leg-hint small" }, leg.realTime ? "● Live – antippen für Halte & Position" : "Antippen für alle Halte") : null));
     if (leg.tripId) makeLegExpandable(li, leg);

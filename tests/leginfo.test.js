@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { letterOf, transfers, delayMin, delayText, stopTimeline, estimatePosition } from "../js/planner/legInfo.js";
+import { letterOf, transfers, delayMin, delayText, stopTimeline, estimatePosition, trackInfo } from "../js/planner/legInfo.js";
 
 const T = (hm) => `2026-12-02T${hm}:00Z`;
 const P = (name, lat, lon, extra = {}) => ({ name, lat, lon, stopId: `id:${name}`, ...extra });
@@ -59,4 +59,14 @@ test("Halte: Ein-/Ausstieg, Gleiswechsel, Vergangenes, Position des Zuges", () =
   assert.equal(estimatePosition(tl, Date.parse(T("10:12:30".slice(0, 5)) ) + 30000).state, "at");
   assert.equal(estimatePosition(tl, Date.parse(T("09:00"))).state, "before");
   assert.equal(estimatePosition(tl, Date.parse(T("11:00"))).state, "after");
+});
+
+test("Gleis: aktuell, geplant, Gleiswechsel", () => {
+  assert.deepEqual(trackInfo({ track: "4", scheduledTrack: "4" }), { track: "4", planned: "4", changed: false });
+  assert.deepEqual(trackInfo({ track: "5", scheduledTrack: "4" }), { track: "5", planned: "4", changed: true });
+  // nur Plangleis bekannt (keine Echtzeit)
+  assert.deepEqual(trackInfo({ scheduledTrack: "12" }), { track: "12", planned: "12", changed: false });
+  assert.deepEqual(trackInfo({ track: 7 }), { track: "7", planned: "7", changed: false });
+  assert.equal(trackInfo({ name: "Burg" }), null);
+  assert.equal(trackInfo(undefined), null);
 });

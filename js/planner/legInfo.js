@@ -46,6 +46,15 @@ export function delayText(d) {
 
 const sameStop = (a, b) => Boolean(a && b && ((a.stopId && a.stopId === b.stopId) || (a.name === b.name && Math.abs(a.lat - b.lat) < 0.003 && Math.abs(a.lon - b.lon) < 0.003)));
 
+/** Gleis eines Halts: { track, planned, changed } – oder null, wenn die Daten keins kennen.
+ *  Ohne Echtzeit gibt es oft nur das Plangleis; das gilt dann als aktuelles Gleis. */
+export function trackInfo(place) {
+  const track = place?.track || place?.scheduledTrack;
+  if (track == null || track === "") return null;
+  const planned = String(place.scheduledTrack || track);
+  return { track: String(track), planned, changed: planned !== String(track) };
+}
+
 /**
  * Halte einer Fahrt (aus /trip) mit Plan/Ist, Gleis und Bezug zur eigenen Fahrt.
  * @param tripLeg  Abschnitt aus der Trip-Antwort (alle Halte der Fahrt)
@@ -67,7 +76,7 @@ export function stopTimeline(tripLeg, myLeg, now = Date.now()) {
       arr, dep, schedArr: s.scheduledArrival || null, schedDep: s.scheduledDeparture || null,
       delay: depDelay ?? arrDelay,
       track: s.track || null, schedTrack: s.scheduledTrack || null,
-      trackChanged: Boolean(s.track && s.scheduledTrack && s.track !== s.scheduledTrack),
+      trackChanged: Boolean(trackInfo(s)?.changed),
       cancelled: Boolean(s.cancelled),
       role: i === board ? "board" : i === alight ? "alight" : i > board && i < alight ? "ride" : "other",
       past: Boolean(t) && Date.parse(t) < now,
