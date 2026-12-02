@@ -2,11 +2,12 @@
 // Auf Wunsch zum Vergleich auch ICE/IC (ausgegraut), damit man sieht, was der Nahverkehr kostet.
 import { el, clear, toast, busy, spinnerLine, errorLine, badgeFor, bahnLink, dateQuick, durationSelect, optionSelect, DURATIONS, plain } from "./dom.js";
 import { stopList } from "./stopList.js";
+import { transfers } from "../planner/legInfo.js";
 import { placeInput } from "./placeInput.js";
 import { renderItinerary, sightsPanel, lazyDetails } from "./details.js";
 import { returnPanel } from "./tourView.js";
 import { budgetPanel } from "./budgetTab.js";
-import { groups, drawItinerary, fitPoints, pinIcon, DAY_COLORS } from "./map.js";
+import { groups, drawItinerary, fitPoints, pinIcon, DAY_COLORS, markItinerary } from "./map.js";
 import { nav } from "./nav.js";
 import { state, addJournal, addFavorite, saveTrip, toggleRoute, isRouteSaved, onChange } from "../state.js";
 import { load, save } from "../lib/store.js";
@@ -367,10 +368,9 @@ function details(it, q) {
 
 function showOnMap(it, fit = true) {
   groups.route.clearLayers();
+  groups.trip.clearLayers(); // Live-Position eines vorher geöffneten Zuges entfernen
   const pts = drawItinerary(it, groups.route);
-  const a = it.legs[0].from, b = it.legs[it.legs.length - 1].to;
-  L.marker([a.lat, a.lon], { icon: pinIcon("A") }).addTo(groups.route);
-  L.marker([b.lat, b.lon], { icon: pinIcon("B", "#b3261e") }).addTo(groups.route);
+  markItinerary(it, groups.route, transfers(it));
   if (fit || pts.length) fitPoints(pts, 13);
 }
 
