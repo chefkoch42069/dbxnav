@@ -4,7 +4,7 @@ import { el, clear, toast, busy, spinnerLine, errorLine, badgeFor, bahnLink, dat
 import { stopList } from "./stopList.js";
 import { transfers } from "../planner/legInfo.js";
 import { placeInput } from "./placeInput.js";
-import { renderItinerary, sightsPanel, lazyDetails } from "./details.js";
+import { renderItinerary, sightsPanel, lazyDetails, trackPill } from "./details.js";
 import { returnPanel } from "./tourView.js";
 import { budgetPanel } from "./budgetTab.js";
 import { groups, drawItinerary, fitPoints, pinIcon, DAY_COLORS, markItinerary } from "./map.js";
@@ -307,10 +307,7 @@ function render() {
     const key = connectionKey(it);
     const tags = [key === hl.fastest ? "schnellste" : null, key === hl.fewest && key !== hl.fastest ? "wenig Umstiege" : null].filter(Boolean);
     const row = el("li", { class: `conn${s.ok ? "" : " off"}${key === openKey ? " open" : ""}`, tabindex: "0", role: "button", "aria-expanded": String(key === openKey) },
-      el("div", { class: "conn-top" },
-        el("span", { class: "conn-time" }, `${fmtTime(s.dep)} – ${fmtTime(s.arr)}`),
-        el("span", { class: "conn-dur" }, fmtDuration(s.duration)),
-        el("span", { class: "conn-tr" }, s.transfers ? `${s.transfers} Umst.` : "direkt")),
+      connTop(s),
       el("div", { class: "conn-lines" }, s.lines.map((l) => badgeFor({ mode: l.mode, displayName: l.name }))),
       el("div", { class: "conn-meta small" },
         !s.ok ? el("span", { class: "note no" }, "nicht mit dem D-Ticket") : el("span", { class: "note ok" }, "✓ D-Ticket"),
@@ -374,14 +371,21 @@ function showOnMap(it, fit = true) {
   if (fit || pts.length) fitPoints(pts, 13);
 }
 
+/** Kopfzeile einer Verbindung: Abfahrt mit Gleis daneben, Ankunft, Dauer, Umstiege. */
+function connTop(s) {
+  return el("div", { class: "conn-top" },
+    el("span", { class: "conn-time" }, fmtTime(s.dep)),
+    trackPill(s.depTrack),
+    el("span", { class: "conn-time" }, `– ${fmtTime(s.arr)}`),
+    el("span", { class: "conn-dur" }, fmtDuration(s.duration)),
+    el("span", { class: "conn-tr" }, s.transfers ? `${s.transfers} Umst.` : "direkt"));
+}
+
 // ---------------------------------------------------------------- Zwischenstopps
 function segmentSummary(it) {
   const s = summarize(it);
   return el("div", {},
-    el("div", { class: "conn-top" },
-      el("span", { class: "conn-time" }, `${fmtTime(s.dep)} – ${fmtTime(s.arr)}`),
-      el("span", { class: "conn-dur" }, fmtDuration(s.duration)),
-      el("span", { class: "conn-tr" }, s.transfers ? `${s.transfers} Umst.` : "direkt")),
+    connTop(s),
     el("div", { class: "conn-lines" }, s.lines.map((l) => badgeFor({ mode: l.mode, displayName: l.name })),
       s.walkMin >= 5 ? el("span", { class: "muted small" }, `+ ${s.walkMin} min Fußweg`) : null));
 }

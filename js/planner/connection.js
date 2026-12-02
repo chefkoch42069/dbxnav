@@ -3,6 +3,7 @@ import { TRANSITOUS } from "../config.js";
 import { checkItinerary, lineName } from "./dticket.js";
 import { groupOf } from "./departures.js";
 import { rideLegs, isWalk } from "../lib/legs.js";
+import { trackInfo } from "./legInfo.js";
 
 const RAIL_ONLY = ["REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "SUBURBAN"];
 const FERN = ["HIGHSPEED_RAIL", "LONG_DISTANCE"];
@@ -26,6 +27,8 @@ export function summarize(it, check = checkItinerary) {
     // Dauer passend zu den angezeigten Zeiten (erstes bis letztes Fahrzeug); Fußwege separat in walkMin
     duration: ride.length ? (Date.parse(ride[ride.length - 1].endTime) - Date.parse(ride[0].startTime)) / 1000 : it.duration,
     transfers: Math.max(0, ride.length - 1),
+    depTrack: trackInfo(ride[0]?.from),
+    arrTrack: trackInfo(ride[ride.length - 1]?.to),
     walkMin: Math.round(walkSec / 60),
     lines: ride.map((l) => ({ mode: l.mode, group: groupOf(l.mode), name: lineName(l).replace(/\s*\(\d+\)$/, "") })),
     ok: c.ok,

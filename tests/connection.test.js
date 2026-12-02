@@ -26,6 +26,14 @@ test("Zusammenfassung: Abfahrt/Ankunft ohne Fußweg, Umstiege, Linien, D-Ticket"
   assert.equal(summarize(itin([leg("HIGHSPEED_RAIL", EF, LEJ, "07:00", "07:45", { displayName: "ICE 1" })])).ok, false);
 });
 
+test("Zusammenfassung: Abfahrts- und Ankunftsgleis vom ersten/letzten Zug, nicht vom Fußweg", () => {
+  const ef = { ...EF, track: "5", scheduledTrack: "4" }, lej = { ...LEJ, scheduledTrack: "12" };
+  const s = summarize(itin([leg("WALK", P("Domplatz", 50.97, 11.02), ef, "06:50", "07:00"), re(ef, HAL, "07:00", "08:20"), re(HAL, lej, "08:30", "09:00")]));
+  assert.deepEqual(s.depTrack, { track: "5", planned: "4", changed: true });
+  assert.deepEqual(s.arrTrack, { track: "12", planned: "12", changed: false });
+  assert.equal(summarize(itin([re(EF, LEJ, "07:00", "09:00")])).depTrack, null);
+});
+
 test("Seiten zusammenführen ohne Doppelte, nach Abfahrt sortiert", () => {
   const a = itin([re(EF, LEJ, "07:00", "09:00")]), b = itin([re(EF, LEJ, "08:00", "10:00")]), c = itin([re(EF, LEJ, "06:00", "08:00")]);
   const merged = mergeConnections([a, b], [b, c]);
